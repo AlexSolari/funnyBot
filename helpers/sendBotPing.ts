@@ -1,9 +1,12 @@
 import { createSocket } from 'node:dgram';
 import { networkInterfaces } from 'node:os';
+import { setTimeout } from 'node:timers/promises';
 import { EventType } from '../types/customEvents';
 import { ObservabilityHelper } from '../types/observabilityHelper';
 import { SpecificUsers } from '../secrets/userIds';
 import { emitError } from './emitError';
+
+const RETRY_DELAYS_SECONDS = [1, 3, 5, 30];
 
 async function getActiveInterfaceName(): Promise<string> {
     const localAddress = await new Promise<string>((resolve, reject) => {
@@ -44,25 +47,37 @@ export async function sendBotPing(
 
     try {
         const token = (await tokenProvider()).trim();
-        const networkInterface = await getActiveInterfaceName().catch(
-            () => 'unknown'
-        );
-        const response = await fetch(
-            `https://api.telegram.org/bot${token}/sendMessage`,
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    chat_id: SpecificUsers.chz,
-                    text: `${data.event.split('.').at(-1)}, now on ${networkInterface}`
-                }),
-                keepalive: false,
-                signal: AbortSignal.timeout(15_000)
-            }
-        );
 
-        if (!response.ok)
-            throw new Error(`${response.status} ${await response.text()}`);
+        for (let attempt = 0; ; attempt++) {
+            try {
+                const networkInterface = await getActiveInterfaceName().catch(
+                    () => 'unknown'
+                );
+                const response = await fetch(
+                    `https://api.telegram.org/bot${token}/sendMessage`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: SpecificUsers.chz,
+                            text: `${data.event.split('.').at(-1)}, now on ${networkInterface}`
+                        }),
+                        keepalive: false,
+                        signal: AbortSignal.timeout(15_000)
+                    }
+                );
+
+                if (!response.ok)
+                    throw new Error(
+                        `${response.status} ${await response.text()}`
+                    );
+
+                break;
+            } catch (error) {
+                if (attempt >= RETRY_DELAYS_SECONDS.length) throw error;
+                await setTimeout(RETRY_DELAYS_SECONDS[attempt] * 1000);
+            }
+        }
     } catch (error) {
         // Don't pass `error` as the cause: Bun puts the request URL (which holds the bot token)
         // on fetch errors as `path`, and the error log writes out every field of a cause.

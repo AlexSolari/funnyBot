@@ -36,9 +36,10 @@ export function getEventHandler(
         monitoringHandler(e, timestamp, data);
 
         if (
-            e == BotEventType.botStarting ||
-            e == BotEventType.botStopping ||
-            e == EventType.botReconnecting
+            botName == 'kekruga' &&
+            (e == BotEventType.botStarting ||
+                e == BotEventType.botStopping ||
+                e == EventType.botReconnecting)
         ) {
             const { traceId } = data as { traceId: TraceId };
             await sendBotPing(
