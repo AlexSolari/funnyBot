@@ -5,12 +5,7 @@ import { mtgrdleService } from '../../services/mtgrdleService';
 
 export const mtgrdle = new ScheduledActionBuilder('Scheduled.Mtgrdle')
     .runAt(0)
-    .in([
-        ChatId.PioneerChat,
-        ChatId.LvivChat,
-        ChatId.CbgChat,
-        ChatId.PauperChat
-    ])
+    .in([ChatId.PioneerChat, ChatId.LvivChat, ChatId.PauperChat])
     .do(async (ctx) => {
         const today = Temporal.Now.plainDateISO().dayOfWeek;
         const isWeekend = today == Day.Sunday || today == Day.Saturday;
