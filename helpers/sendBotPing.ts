@@ -3,7 +3,6 @@ import { networkInterfaces } from 'node:os';
 import { setTimeout } from 'node:timers/promises';
 import { EventType } from '../types/customEvents';
 import { ObservabilityHelper } from '../types/observabilityHelper';
-import { SpecificUsers } from '../secrets/userIds';
 import { emitError } from './emitError';
 
 const RETRY_DELAYS_SECONDS = [1, 3, 5, 30];
@@ -27,9 +26,31 @@ async function getActiveInterfaceName(): Promise<string> {
     return localAddress;
 }
 
+function getMessage(event: string, networkInterface: string) {
+    if (event != EventType.botReconnecting)
+        return {
+            text: `${event.split('.').at(-1)}, now on ${networkInterface}`
+        };
+
+    const status =
+        networkInterface == 'eth0' ? '🟢 Світло є ' : '🔴 Світла немає ';
+
+    return {
+        text: status + networkInterface,
+        entities: [
+            {
+                type: 'spoiler',
+                offset: status.length,
+                length: networkInterface.length
+            }
+        ]
+    };
+}
+
 export async function sendBotPing(
     tokenProvider: () => Promise<string>,
     observability: ObservabilityHelper,
+    chatId: number,
     data: {
         botName: string;
         event:
@@ -59,8 +80,8 @@ export async function sendBotPing(
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
-                            chat_id: SpecificUsers.chz,
-                            text: `${data.event.split('.').at(-1)}, now on ${networkInterface}`
+                            chat_id: chatId,
+                            ...getMessage(data.event, networkInterface)
                         }),
                         keepalive: false,
                         signal: AbortSignal.timeout(15_000)

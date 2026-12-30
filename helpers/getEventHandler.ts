@@ -2,6 +2,7 @@ import { BotEventType, TraceId, TypedEventEmitter } from 'chz-telegram-bot';
 import { createMonitoringEventHandler } from '../monitoring';
 import { sendBotPing } from './sendBotPing';
 import { EventType } from '../types/customEvents';
+import { SpecificUsers } from '../secrets/userIds';
 
 /**
  * `JSON.stringify` drops an `Error`'s own fields (they're non-enumerable) and prints `{}`,
@@ -42,13 +43,23 @@ export function getEventHandler(
                 e == EventType.botReconnecting)
         ) {
             const { traceId } = data as { traceId: TraceId };
-            await sendBotPing(
-                tokenProvider,
-                {
-                    emitter: eventEmitter,
-                    traceId
-                },
-                { botName, event: e, timestamp }
+            const recipients =
+                e == EventType.botReconnecting
+                    ? [SpecificUsers.chz, SpecificUsers.anna]
+                    : [SpecificUsers.chz];
+
+            await Promise.all(
+                recipients.map((chatId) =>
+                    sendBotPing(
+                        tokenProvider,
+                        {
+                            emitter: eventEmitter,
+                            traceId
+                        },
+                        chatId,
+                        { botName, event: e, timestamp }
+                    )
+                )
             );
         }
 
