@@ -29,6 +29,7 @@ import { gptIsTrue } from './commands/gptIsTrue';
 import { sadwhy } from './commands/sadwhy';
 import { discussion } from './commands/discussion';
 import { mtgrdle } from './scheduled/mtgrdle';
+import { potuzhnoYearSummary } from './scheduled/potuzhnoYearSummary';
 import { newsHelicopter } from './commands/newsHelicopter';
 import { randomizer } from './commands/randomizer';
 import { who } from './commands/who';
@@ -78,14 +79,14 @@ export const testCommands = {
 
 export const mtgCommands = {
     commands,
-    scheduled: [meta, lowCount, mtgrdle],
+    scheduled: [meta, lowCount, mtgrdle, potuzhnoYearSummary],
     inline: [inlineCardSearch],
     persistentCaptures
 };
 
 export const genshinCommands = {
     commands,
-    scheduled: [becker],
+    scheduled: [becker, potuzhnoYearSummary],
     inline: [],
     persistentCaptures: []
 };
