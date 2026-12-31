@@ -71,7 +71,7 @@ async function sendMultiFormatTournaments<TActionState extends IActionState>(
 }
 
 export const meta = new ScheduledActionBuilder('Scheduled.Meta')
-    .runAt(18)
+    .runAt('0 18 * * *')
     .in([
         ChatId.ModernChat,
         ChatId.PioneerChat,

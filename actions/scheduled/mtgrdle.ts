@@ -4,7 +4,7 @@ import { Day } from '../../types/daysOfTheWeek';
 import { mtgrdleService } from '../../services/mtgrdleService';
 
 export const mtgrdle = new ScheduledActionBuilder('Scheduled.Mtgrdle')
-    .runAt(0)
+    .runAt('0 0 * * *')
     .in([ChatId.PioneerChat, ChatId.LvivChat, ChatId.PauperChat])
     .do(async (ctx) => {
         const date = Temporal.Now.plainDateISO();

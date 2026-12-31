@@ -14,7 +14,7 @@ export const becker = new ScheduledActionBuilderWithState<BeckerState>(
     'Scheduled.Becker',
     () => new BeckerState()
 )
-    .runAt(11)
+    .runAt('0 11 * * *')
     .in([ChatId.GenshinChat])
     .do(async (ctx, _, state) => {
         try {

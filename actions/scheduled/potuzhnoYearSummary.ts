@@ -7,7 +7,7 @@ import { potuzhno } from '../commands/potuzhno';
 export const potuzhnoYearSummary = new ScheduledActionBuilder(
     'Scheduled.PotuzhnoYearSummary'
 )
-    .runAt(9)
+    .runAt('0 9 * * *')
     .in([
         ChatId.ModernChat,
         ChatId.PioneerChat,

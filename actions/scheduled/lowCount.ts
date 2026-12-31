@@ -14,7 +14,7 @@ import { traceFetch } from '../../helpers/fetchWithObservability';
 import { getObservability } from '../../helpers/getObservability';
 
 export const lowCount = new ScheduledActionBuilder('Scheduled.LowCount')
-    .runAt(8)
+    .runAt('0 8 * * *')
     .in([ChatId.PioneerChat, ChatId.ModernChat])
     .do(async (ctx) => {
         const currentWeek = getCurrentWeek();

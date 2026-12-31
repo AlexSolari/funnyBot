@@ -5,7 +5,6 @@ import {
     IActionState,
     PersistentReplyCapture,
     ScheduledAction,
-    Seconds,
     TraceId,
     TypedEventEmitter
 } from 'chz-telegram-bot';
@@ -18,6 +17,7 @@ import {
 import { ChatId } from './secrets/chatIds';
 import { cardSearch } from './actions/commands/cardSearch';
 import { inlineCardSearch } from './actions/inline/inline_cardSearch';
+import { BunCronScheduler } from './services/bunCronScheduler';
 import { featureProvider } from './services/featureProvider';
 import { startDashboardServer } from './monitoring';
 import { readFile } from 'fs/promises';
@@ -35,7 +35,11 @@ function startBot(options: Parameters<typeof botOrchestrator.startBot>[0]) {
 
     return botOrchestrator.startBot({
         ...options,
-        services: { ...options.services, eventEmitter }
+        services: {
+            scheduler: new BunCronScheduler(eventEmitter, options.name),
+            ...options.services,
+            eventEmitter
+        }
     });
 }
 
@@ -74,8 +78,7 @@ if (process.env.NODE_ENV == 'production') {
                 StandardChat: ChatId.StandardChat,
                 PauperChat: ChatId.PauperChat,
                 CbgChant: ChatId.CbgChat
-            },
-            scheduledPeriod: (60 * 5) as Seconds
+            }
         }),
         startBot({
             name: 'botseiju',
@@ -84,15 +87,13 @@ if (process.env.NODE_ENV == 'production') {
             chats: {
                 LvivChat: ChatId.LvivChat,
                 FrankivskChat: ChatId.FrankivskChat
-            },
-            scheduledPeriod: (60 * 5) as Seconds
+            }
         }),
         startBot({
             name: 'xiao',
             tokenProvider: () => readFile('secrets/token.genshit', 'utf-8'),
             actions: fromGroup(genshinCommands),
-            chats: { GenshinChat: ChatId.GenshinChat },
-            scheduledPeriod: (60 * 5) as Seconds
+            chats: { GenshinChat: ChatId.GenshinChat }
         }),
         startBot({
             name: 'zirda',
@@ -103,8 +104,7 @@ if (process.env.NODE_ENV == 'production') {
                 inlineQueries: [inlineCardSearch],
                 messageFilter: (message) => message.text.includes('[')
             },
-            chats: {},
-            scheduledPeriod: (60 * 5) as Seconds
+            chats: {}
         })
     ]);
 } else {
@@ -119,8 +119,7 @@ if (process.env.NODE_ENV == 'production') {
         },
         chats: {
             TestChat: ChatId.TestChat
-        },
-        scheduledPeriod: 60 as Seconds
+        }
     });
 }
 
